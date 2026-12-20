@@ -1,0 +1,12 @@
+Qui c'era una copia del progetto esterno 'blazar', cancellata il 18/12/2026 perché si può riscaricare.
+
+Progetto: https://opendev.org/openstack/blazar
+Branch: master
+Versione (commit): 930d219e9910b915bdfddc20e724e1eebd4e5b9c del 2022-06-07
+
+Per riscaricarla identica:
+  git clone https://opendev.org/openstack/blazar blazar
+  cd blazar
+  git checkout 930d219e9910b915bdfddc20e724e1eebd4e5b9c
+
+

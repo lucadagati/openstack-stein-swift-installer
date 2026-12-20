@@ -161,6 +161,7 @@ admin-openrc            environment for the admin user (sourced by the script an
 demo-openrc             environment for the demo user
 docker/Dockerfile       Ubuntu 18.04 + systemd image with packages pre-installed
 docs/openstack-logo.png logo used in this README
+extras/                 related, unmaintained Stein scripts (Stack4Things/IoTronic + Blazar variant, function-based installer)
 .gitignore              hdd.img, *.img, mariadb_repo_setup, *.log
 ```
 
@@ -216,7 +217,21 @@ Verified in this environment: `bash -n Stein_Installation.sh` passes; `shellchec
 
 [`vm-essentials/`](vm-essentials/) holds four real VMs where OpenStack Stein/Swift deployments related to this installer were actually run (`Openstack_Swift/`, `OSswift_104/`, `Swift/`, `controller/` — four distinct deployments, not duplicates), captured for validation and debugging: each one's full `/etc` (credentials redacted), installed package lists and a Vagrant recipe to rebuild an equivalent VM. See [its own README](vm-essentials/README.md) for exactly what is and is not included, and why.
 
+### Related scripts (`extras/`)
+
+Historical scripts recovered from the Stack4Things working archive (2022). They are kept for reference and are **not** maintained or tested like `Stein_Installation.sh`.
+
+| File | What it is |
+|---|---|
+| `extras/iotronic-blazar/Stein_Installation_iotronic_blazar.sh` | Variant of the installer used for Stack4Things: also creates the `iotronic`, `designate` and `blazar` databases and updates MariaDB from the upstream repository |
+| `extras/iotronic-blazar/install_blazar.sh` | Steps to install OpenStack Blazar (reservation service) from source: `blazar`, `blazar-nova`, `python-blazarclient` |
+| `extras/iotronic-blazar/blazar_LEGGIMI.txt` | Exact upstream Blazar commit (`930d219`, 2022-06-07) that was used, and how to fetch it again |
+| `extras/stein_installer_functions.sh` | Earlier function-per-service Stein installer (`install_stein_packages`, `keystone`, `glance`, ..., `horizon`); its original file name was `yoga.sh`, but it installs Stein |
+
+Literal passwords in these scripts were replaced with `REDACTED`; placeholders such as `IOTRONIC_DBPASS` are left as they are.
+
 ## 13. Changes
 
 - `Stein_Installation.sh`: `object_storage_disk=${1:-"hdd.img"}` became `${1:-}`. With the old default the variable was never empty, so the "use a default virtual disk in the user's home" branch of `swift_install()` was dead code; the image was created at a relative path (`./hdd.img`) and that relative path was written to `/etc/fstab`, which breaks the mount on reboot or when run from another directory. Now, without argument, the image is created as `~/hdd.img` (absolute path) as the code's comments intended. Checked with `bash -n` and `shellcheck` only; not executed.
 - README rewritten as a full guide.
+- Added `extras/` (historical Stack4Things/Blazar Stein scripts, credentials redacted).
