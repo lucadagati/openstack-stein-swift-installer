@@ -17,7 +17,8 @@ A Bash script that deploys an **OpenStack Stein** cloud (Keystone, Glance, Place
 9. [Troubleshooting](#9-troubleshooting)
 10. [Limitations and security notes](#10-limitations-and-security-notes)
 11. [Extending and customising](#11-extending-and-customising)
-12. [Changes](#12-changes)
+12. [Reference deployment captures](#12-reference-deployment-captures)
+13. [Changes](#13-changes)
 
 ## 1. What it is and why it exists
 
@@ -27,18 +28,35 @@ Installing OpenStack by hand following the official install guide takes many man
 
 Everything runs on one host, which is both controller and compute node; its IP is registered as `controller` in `/etc/hosts`.
 
-```
-                       Ubuntu 18.04 host  ("controller")
- +--------------------------------------------------------------------+
- | MariaDB :3306   RabbitMQ (user openstack)   memcached :11211  chrony |
- |                                                                    |
- | Keystone :5000   Glance :9292   Placement :8778   Nova :8774/:6080 |
- | Neutron :9696 (ML2 + linuxbridge, L3, DHCP, metadata)              |
- | Horizon (Apache)                                                   |
- | Swift: proxy :8080, account :6202, container :6201, object :6200   |
- |        rsync; storage = /srv/node/<device> (disk or hdd.img)       |
- | nova-compute with libvirt virt_type=qemu (software emulation)      |
- +--------------------------------------------------------------------+
+```mermaid
+flowchart TB
+    subgraph Host["Ubuntu 18.04 host — \"controller\""]
+        DB[(MariaDB :3306)]
+        MQ[RabbitMQ<br/>user: openstack]
+        MC[memcached :11211]
+        CH[chrony]
+        KS[Keystone :5000]
+        GL[Glance :9292]
+        PL[Placement :8778]
+        NAPI[Nova :8774 / novncproxy :6080]
+        NEU[Neutron :9696<br/>ML2 + linuxbridge, L3, DHCP, metadata]
+        HZ[Horizon<br/>Apache]
+        subgraph SwiftStack["Swift object storage"]
+            SPROXY[proxy :8080]
+            SACC[account :6202]
+            SCONT[container :6201]
+            SOBJ[object :6200]
+            SRSYNC[rsync]
+            SDISK[("/srv/node/&lt;device&gt;<br/>disk or hdd.img")]
+        end
+        COMP["nova-compute<br/>libvirt virt_type=qemu"]
+    end
+    KS --> GL & PL & NAPI & NEU & SPROXY
+    SPROXY --> SACC & SCONT & SOBJ --> SRSYNC --> SDISK
+    NAPI --> COMP
+    DB --- KS & GL & PL & NAPI & NEU
+    MQ --- NAPI & NEU
+    HZ --> KS
 ```
 
 Installation order in the script: `host_config`, `install_stein_packages`, `configuring_db`, `chrony`, `rabbitmq`, `memcached`, `keystone`, `glance`, `placement`, `nova`, `neutron`, `horizon`, `swift_install`.
@@ -194,7 +212,11 @@ Verified in this environment: `bash -n Stein_Installation.sh` passes; `shellchec
 - Use real virtualisation: edit `conf_files/nova-compute.conf` (`virt_type=kvm`) if the CPU exposes `vmx`/`svm` (the script prints `egrep -c '(vmx|svm)' /proc/cpuinfo`).
 - Restrict network exposure: change `bind-address` in `conf_files/50-server.cnf` and `bind_ip` in the Swift templates.
 
-## 12. Changes
+## 12. Reference deployment captures
+
+[`vm-essentials/`](vm-essentials/) holds four real VMs where OpenStack Stein/Swift deployments related to this installer were actually run (`Openstack_Swift/`, `OSswift_104/`, `Swift/`, `controller/` — four distinct deployments, not duplicates), captured for validation and debugging: each one's full `/etc` (credentials redacted), installed package lists and a Vagrant recipe to rebuild an equivalent VM. See [its own README](vm-essentials/README.md) for exactly what is and is not included, and why.
+
+## 13. Changes
 
 - `Stein_Installation.sh`: `object_storage_disk=${1:-"hdd.img"}` became `${1:-}`. With the old default the variable was never empty, so the "use a default virtual disk in the user's home" branch of `swift_install()` was dead code; the image was created at a relative path (`./hdd.img`) and that relative path was written to `/etc/fstab`, which breaks the mount on reboot or when run from another directory. Now, without argument, the image is created as `~/hdd.img` (absolute path) as the code's comments intended. Checked with `bash -n` and `shellcheck` only; not executed.
 - README rewritten as a full guide.

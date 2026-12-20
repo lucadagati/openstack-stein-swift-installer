@@ -1,0 +1,16 @@
+
+# MariaDB Server
+# To use a different major version of the server, or to pin to a specific minor version, change URI below.
+deb [arch=amd64,arm64] https://dlm.mariadb.com/repo/mariadb-server/10.9/repo/ubuntu bionic main
+
+deb [arch=amd64,arm64 lang=none target-=CNF] https://dlm.mariadb.com/repo/mariadb-server/10.9/repo/ubuntu bionic main/debug
+
+
+# MariaDB MaxScale
+# To use the latest stable release of MaxScale, use "latest" as the version
+# To use the latest beta (or stable if no current beta) release of MaxScale, use "beta" as the version
+deb [arch=amd64,arm64] https://dlm.mariadb.com/repo/maxscale/latest/apt bionic main
+
+
+# MariaDB Tools
+deb [arch=amd64] http://downloads.mariadb.com/Tools/ubuntu bionic main

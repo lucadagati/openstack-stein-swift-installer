@@ -1,0 +1,30 @@
+# Vagrantfile generato per ricreare la VM "controller" (Ubuntu 18.04.3 LTS, hostname originale "controller")
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/bionic64"
+  config.vm.hostname = "controller"
+  config.vm.network "forwarded_port", guest: 8181, host: 8181, auto_correct: true
+  config.vm.network "forwarded_port", guest: 8585, host: 8585, auto_correct: true
+  config.vm.network "forwarded_port", guest: 8888, host: 8888, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40001, host: 40001, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40002, host: 40002, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40003, host: 40003, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40004, host: 40004, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40005, host: 40005, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40006, host: 40006, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40007, host: 40007, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40008, host: 40008, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40009, host: 40009, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40010, host: 40010, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40011, host: 40011, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40012, host: 40012, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40013, host: 40013, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40014, host: 40014, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40015, host: 40015, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40016, host: 40016, auto_correct: true
+  config.vm.network "forwarded_port", guest: 40017, host: 40017, auto_correct: true
+  config.vm.provider "virtualbox" do |vb|
+    vb.memory = 4096
+    vb.cpus = 2
+  end
+  config.vm.provision "shell", path: "provision.sh"
+end

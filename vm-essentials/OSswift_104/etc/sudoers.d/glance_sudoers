@@ -1,0 +1,3 @@
+Defaults:glance !requiretty
+
+glance ALL = (root) NOPASSWD:REDACTED /etc/glance/rootwrap.conf *

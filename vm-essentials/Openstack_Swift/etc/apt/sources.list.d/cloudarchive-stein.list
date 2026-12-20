@@ -1,0 +1,2 @@
+deb http://ubuntu-cloud.archive.canonical.com/ubuntu bionic-updates/stein main
+# deb-src http://ubuntu-cloud.archive.canonical.com/ubuntu bionic-updates/stein main
